@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ISS Live Tracker</title>
+  <meta
+    name="description"
+    content="Track the International Space Station live with a world map, current crew, orbital metrics, and ground track."
+  >
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  >
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  >
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Orbital Operations</p>
+        <h1>International Space Station Live Tracker</h1>
+        <p class="hero-text">
+          A real-time dashboard for the station's position, crew roster, current orbital state, and projected ground track.
+        </p>
+      </div>
+      <div class="hero-meta">
+        <div class="meta-card">
+          <span class="meta-label">Status</span>
+          <strong id="statusBadge">Connecting...</strong>
+        </div>
+        <div class="meta-card">
+          <span class="meta-label">Last Update</span>
+          <strong id="lastUpdated">Waiting for telemetry</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <section class="panel map-panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">World Map</p>
+            <h2>Current Position & Ground Track</h2>
+          </div>
+          <p class="panel-caption">Past and future path based on timestamped orbit samples.</p>
+        </div>
+        <div id="map" aria-label="World map showing current ISS position"></div>
+      </section>
+
+      <section class="panel stats-panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Telemetry</p>
+            <h2>Orbital Data</h2>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span class="stat-label">Latitude</span>
+            <strong id="latitude">--</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Longitude</span>
+            <strong id="longitude">--</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Altitude</span>
+            <strong id="altitude">--</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Velocity</span>
+            <strong id="velocity">--</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Visibility</span>
+            <strong id="visibility">--</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Footprint</span>
+            <strong id="footprint">--</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Orbital Period</span>
+            <strong id="orbitalPeriod">--</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Mean Motion</span>
+            <strong id="meanMotion">--</strong>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel crew-panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Manifest</p>
+            <h2>Current Crew</h2>
+          </div>
+          <p class="panel-caption" id="crewCount">Loading crew roster...</p>
+        </div>
+        <ul id="crewList" class="crew-list">
+          <li class="crew-placeholder">Fetching people currently aboard the ISS...</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="./app.js"></script>
+</body>
+</html>
