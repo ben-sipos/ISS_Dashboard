@@ -1,6 +1,7 @@
 const CONFIG = {
   issEndpoint: "https://api.wheretheiss.at/v1/satellites/25544",
   crewEndpoint: "https://ll.thespacedevs.com/2.3.0/expeditions/?format=json&mode=detailed&is_active=true&space_station=4",
+  openNotifyCrewEndpoint: "http://api.open-notify.org/astros.json",
   groundTrackSamples: 25,
   updateIntervalMs: 10000,
   groundTrackMinutes: 45,
@@ -172,6 +173,11 @@ async function fetchJson(url) {
   return response.json();
 }
 
+async function fetchJsonThroughAllOrigins(url) {
+  const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+  return fetchJson(proxyUrl);
+}
+
 async function fetchTrackPositions(centerTimestamp, periodMinutes) {
   const { past, future } = buildTimestampSeries(centerTimestamp, periodMinutes);
   const baseUrl = `${CONFIG.issEndpoint}/positions`;
@@ -185,8 +191,31 @@ async function fetchTrackPositions(centerTimestamp, periodMinutes) {
 }
 
 async function fetchCrew() {
-  const data = await fetchJson(CONFIG.crewEndpoint);
-  const crew = (data.results || [])
+  const crewLoaders = [
+    async () => normalizeLaunchLibraryCrew(await fetchJson(CONFIG.crewEndpoint)),
+    async () => normalizeLaunchLibraryCrew(await fetchJsonThroughAllOrigins(CONFIG.crewEndpoint)),
+    async () => normalizeOpenNotifyCrew(await fetchJsonThroughAllOrigins(CONFIG.openNotifyCrewEndpoint))
+  ];
+
+  let lastError = null;
+
+  for (const loadCrew of crewLoaders) {
+    try {
+      const crew = await loadCrew();
+      if (crew.length) {
+        renderCrew(crew);
+        return;
+      }
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  throw lastError || new Error("No crew data available");
+}
+
+function normalizeLaunchLibraryCrew(data) {
+  return (data.results || [])
     .flatMap((expedition) =>
       (expedition.crew || []).map((member) => ({
         name: member.astronaut?.name || "Unknown",
@@ -195,8 +224,17 @@ async function fetchCrew() {
       }))
     )
     .filter((member) => member.name !== "Unknown");
+}
 
-  renderCrew(crew);
+function normalizeOpenNotifyCrew(data) {
+  return (data.people || [])
+    .filter((person) => person.craft === "ISS")
+    .map((person) => ({
+      name: person.name || "Unknown",
+      role: "ISS crew member",
+      expedition: "Live crew feed"
+    }))
+    .filter((member) => member.name !== "Unknown");
 }
 
 function renderCrew(crew) {
@@ -267,7 +305,7 @@ async function initialize() {
 
   if (crewResult.status === "rejected") {
     elements.crewCount.textContent = "Crew feed unavailable";
-    elements.crewList.innerHTML = '<li class="crew-placeholder">Unable to load the live crew roster right now.</li>';
+    elements.crewList.innerHTML = '<li class="crew-placeholder">Unable to load the live crew roster right now. The page tried multiple public sources, but each one failed.</li>';
   }
 
   if (telemetryResult.status === "rejected") {
