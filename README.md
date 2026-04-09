@@ -14,7 +14,7 @@ A static, GitHub Pages-friendly dashboard that tracks the International Space St
 
 - `https://api.wheretheiss.at/v1/satellites/25544`
 - `https://api.wheretheiss.at/v1/satellites/25544/positions`
-- `https://api.open-notify.org/astros.json`
+- `https://ll.thespacedevs.com/2.3.0/expeditions/?format=json&mode=detailed&is_active=true&space_station=4`
 
 ## Local Preview
 

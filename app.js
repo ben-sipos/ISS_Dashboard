@@ -1,5 +1,6 @@
 const CONFIG = {
   issEndpoint: "https://api.wheretheiss.at/v1/satellites/25544",
+  crewEndpoint: "https://ll.thespacedevs.com/2.3.0/expeditions/?format=json&mode=detailed&is_active=true&space_station=4",
   groundTrackSamples: 25,
   updateIntervalMs: 10000,
   groundTrackMinutes: 45,
@@ -171,30 +172,6 @@ async function fetchJson(url) {
   return response.json();
 }
 
-function fetchJsonp(url, callbackParam = "callback") {
-  return new Promise((resolve, reject) => {
-    const callbackName = `issTrackerJsonp_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
-    const script = document.createElement("script");
-    const cleanup = () => {
-      delete window[callbackName];
-      script.remove();
-    };
-
-    window[callbackName] = (data) => {
-      cleanup();
-      resolve(data);
-    };
-
-    script.src = `${url}${url.includes("?") ? "&" : "?"}${callbackParam}=${callbackName}`;
-    script.onerror = () => {
-      cleanup();
-      reject(new Error("JSONP request failed"));
-    };
-
-    document.body.appendChild(script);
-  });
-}
-
 async function fetchTrackPositions(centerTimestamp, periodMinutes) {
   const { past, future } = buildTimestampSeries(centerTimestamp, periodMinutes);
   const baseUrl = `${CONFIG.issEndpoint}/positions`;
@@ -208,15 +185,18 @@ async function fetchTrackPositions(centerTimestamp, periodMinutes) {
 }
 
 async function fetchCrew() {
-  try {
-    const data = await fetchJson("https://api.open-notify.org/astros.json");
-    const crew = (data.people || []).filter((person) => person.craft === "ISS");
-    renderCrew(crew);
-  } catch (error) {
-    const data = await fetchJsonp("https://api.open-notify.org/astros.json");
-    const crew = (data.people || []).filter((person) => person.craft === "ISS");
-    renderCrew(crew);
-  }
+  const data = await fetchJson(CONFIG.crewEndpoint);
+  const crew = (data.results || [])
+    .flatMap((expedition) =>
+      (expedition.crew || []).map((member) => ({
+        name: member.astronaut?.name || "Unknown",
+        role: member.role?.role || "ISS crew member",
+        expedition: expedition.name || "Current Expedition"
+      }))
+    )
+    .filter((member) => member.name !== "Unknown");
+
+  renderCrew(crew);
 }
 
 function renderCrew(crew) {
@@ -238,9 +218,9 @@ function renderCrew(crew) {
     item.innerHTML = `
       <div>
         <div class="crew-name">${person.name}</div>
-        <div class="crew-role">ISS crew member</div>
+        <div class="crew-role">${person.role}</div>
       </div>
-      <div class="crew-role">Seat ${String(index + 1).padStart(2, "0")}</div>
+      <div class="crew-role">${person.expedition}</div>
     `;
     elements.crewList.appendChild(item);
   });
