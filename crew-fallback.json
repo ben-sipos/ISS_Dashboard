@@ -1,0 +1,41 @@
+{
+  "iss_expedition": 74,
+  "snapshot_date": "2026-04-09",
+  "people": [
+    {
+      "name": "Sergey Kud-Sverchkov",
+      "position": "Commander",
+      "iss": true
+    },
+    {
+      "name": "Sergey Mikayev",
+      "position": "Flight Engineer",
+      "iss": true
+    },
+    {
+      "name": "Christoper Williams",
+      "position": "Flight Engineer",
+      "iss": true
+    },
+    {
+      "name": "Jessica Meir",
+      "position": "Flight Engineer",
+      "iss": true
+    },
+    {
+      "name": "Jack Hathaway",
+      "position": "Flight Engineer",
+      "iss": true
+    },
+    {
+      "name": "Sophie Adenot",
+      "position": "Flight Engineer",
+      "iss": true
+    },
+    {
+      "name": "Andrey Fedyaev",
+      "position": "Flight Engineer",
+      "iss": true
+    }
+  ]
+}

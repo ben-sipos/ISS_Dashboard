@@ -1,7 +1,11 @@
 const CONFIG = {
   issEndpoint: "https://api.wheretheiss.at/v1/satellites/25544",
-  crewEndpoint: "https://ll.thespacedevs.com/2.3.0/expeditions/?format=json&mode=detailed&is_active=true&space_station=4",
-  openNotifyCrewEndpoint: "http://api.open-notify.org/astros.json",
+  crewEndpoints: [
+    "https://cdn.jsdelivr.net/gh/corquaid/international-space-station-APIs@main/JSON/people-in-space.json",
+    "https://corquaid.github.io/international-space-station-APIs/JSON/people-in-space.json",
+    "https://raw.githubusercontent.com/corquaid/international-space-station-APIs/main/JSON/people-in-space.json",
+    "./crew-fallback.json"
+  ],
   groundTrackSamples: 25,
   updateIntervalMs: 10000,
   groundTrackMinutes: 45,
@@ -191,17 +195,23 @@ async function fetchTrackPositions(centerTimestamp, periodMinutes) {
 }
 
 async function fetchCrew() {
-  const crewLoaders = [
-    async () => normalizeLaunchLibraryCrew(await fetchJson(CONFIG.crewEndpoint)),
-    async () => normalizeLaunchLibraryCrew(await fetchJsonThroughAllOrigins(CONFIG.crewEndpoint)),
-    async () => normalizeOpenNotifyCrew(await fetchJsonThroughAllOrigins(CONFIG.openNotifyCrewEndpoint))
-  ];
-
   let lastError = null;
 
-  for (const loadCrew of crewLoaders) {
+  for (const endpoint of CONFIG.crewEndpoints) {
     try {
-      const crew = await loadCrew();
+      const crew = normalizePeopleInSpaceCrew(await fetchJson(endpoint));
+      if (crew.length) {
+        renderCrew(crew);
+        return;
+      }
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  for (const endpoint of CONFIG.crewEndpoints) {
+    try {
+      const crew = normalizePeopleInSpaceCrew(await fetchJsonThroughAllOrigins(endpoint));
       if (crew.length) {
         renderCrew(crew);
         return;
@@ -214,25 +224,13 @@ async function fetchCrew() {
   throw lastError || new Error("No crew data available");
 }
 
-function normalizeLaunchLibraryCrew(data) {
-  return (data.results || [])
-    .flatMap((expedition) =>
-      (expedition.crew || []).map((member) => ({
-        name: member.astronaut?.name || "Unknown",
-        role: member.role?.role || "ISS crew member",
-        expedition: expedition.name || "Current Expedition"
-      }))
-    )
-    .filter((member) => member.name !== "Unknown");
-}
-
-function normalizeOpenNotifyCrew(data) {
+function normalizePeopleInSpaceCrew(data) {
   return (data.people || [])
-    .filter((person) => person.craft === "ISS")
+    .filter((person) => person.iss === true || person.craft === "ISS")
     .map((person) => ({
       name: person.name || "Unknown",
-      role: "ISS crew member",
-      expedition: "Live crew feed"
+      role: person.position || "ISS crew member",
+      expedition: data.iss_expedition ? `Expedition ${data.iss_expedition}` : "Current Expedition"
     }))
     .filter((member) => member.name !== "Unknown");
 }

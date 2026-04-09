@@ -14,7 +14,8 @@ A static, GitHub Pages-friendly dashboard that tracks the International Space St
 
 - `https://api.wheretheiss.at/v1/satellites/25544`
 - `https://api.wheretheiss.at/v1/satellites/25544/positions`
-- `https://ll.thespacedevs.com/2.3.0/expeditions/?format=json&mode=detailed&is_active=true&space_station=4`
+- `https://cdn.jsdelivr.net/gh/corquaid/international-space-station-APIs@main/JSON/people-in-space.json`
+- `./crew-fallback.json` as a last-resort local snapshot
 
 ## Local Preview
 
@@ -42,3 +43,4 @@ Then open `http://localhost:8000`.
 - `index.html` - page structure
 - `styles.css` - styling and responsive layout
 - `app.js` - live data fetching, map logic, and rendering
+- `crew-fallback.json` - emergency crew snapshot used only if live feeds fail
